@@ -1,0 +1,12 @@
+{
+  "name": "dubshaker",
+  "version": "0.1.0",
+  "description": "Standalone video stabilizer inspired by VirtualDub + Deshaker",
+  "dependencies": [
+    {
+      "name": "ffmpeg",
+      "features": ["avcodec", "avformat", "avfilter", "swscale", "swresample", "x264", "x265"]
+    },
+    "opencv4"
+  ]
+}
