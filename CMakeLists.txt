@@ -15,28 +15,29 @@ target_link_libraries(ffmpeg_libs INTERFACE avcodec avformat avutil swscale swre
 set(OpenCV_DIR "C:/REPO/cv/opencv/build/x64/vc16/lib" CACHE PATH "OpenCV cmake dir")
 find_package(OpenCV REQUIRED COMPONENTS core imgproc video)
 
+# CLI tool
 add_executable(dubshaker
     src/main.cpp
     src/pipeline.cpp
     src/stabilizer.cpp
 )
+target_include_directories(dubshaker PRIVATE include ${OpenCV_INCLUDE_DIRS})
+target_link_libraries(dubshaker PRIVATE ffmpeg_libs ${OpenCV_LIBS})
 
-target_include_directories(dubshaker PRIVATE
-    include
-    ${OpenCV_INCLUDE_DIRS}
+# GUI
+add_executable(dubshaker_gui WIN32
+    src/gui.cpp
 )
-
-target_link_libraries(dubshaker PRIVATE
-    ffmpeg_libs
-    ${OpenCV_LIBS}
-)
+target_link_libraries(dubshaker_gui PRIVATE comctl32 shlwapi)
 
 # Copy DLLs to output
 file(GLOB FFMPEG_DLLS "${FFMPEG_ROOT}/bin/*.dll")
-add_custom_command(TARGET dubshaker POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${FFMPEG_DLLS} $<TARGET_FILE_DIR:dubshaker>
-)
 file(GLOB OPENCV_DLLS "C:/REPO/cv/opencv/build/x64/vc16/bin/*.dll")
-add_custom_command(TARGET dubshaker POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${OPENCV_DLLS} $<TARGET_FILE_DIR:dubshaker>
-)
+foreach(target dubshaker dubshaker_gui)
+    add_custom_command(TARGET ${target} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${FFMPEG_DLLS} $<TARGET_FILE_DIR:${target}>
+    )
+    add_custom_command(TARGET ${target} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${OPENCV_DLLS} $<TARGET_FILE_DIR:${target}>
+    )
+endforeach()
